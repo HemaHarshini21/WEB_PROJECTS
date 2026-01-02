@@ -1,0 +1,23 @@
+<html>
+document.body.innerHTML = `
+    <h2>Counter App</h2>
+    <h1 id="count">0</h1>
+    <button id="inc">Increase</button>
+    <button id="dec">Decrease</button>
+`;
+</html>
+<script>
+    let value=0;
+    document.getElementById("inc").onclick=function(){
+        value++;
+        document.getElementById("count").innerText=value;
+    };
+    document.getElementById("dec").onclick=function(){
+        if(value===0){
+            document.getElementById("count").innerText="Cannot go beyond 0";
+            return;
+        }
+        value--;
+        document.getElementById("count").innerText=value;
+    };
+</script>

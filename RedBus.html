@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RedBus Booking Simulation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding-top: 30px;
+  }
+
+  .container {
+      background: #1a0000;
+      padding: 30px;
+      width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #ff0000;
+  }
+
+  h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ff4d4d;
+  }
+
+  label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #ff6666;
+  }
+
+  input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      margin-bottom: 5px;
+      background: #330000;
+      color: #fff;
+  }
+
+  .hint {
+      font-size: 12px;
+      color: #ff9999;
+      margin-bottom: 10px;
+  }
+
+  button {
+      width: 100%;
+      padding: 12px;
+      background: #ff0000;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 15px;
+  }
+
+  button:hover {
+      background: #cc0000;
+  }
+
+  .autocomplete-box {
+      background: #330000;
+      max-height: 120px;
+      overflow-y: auto;
+      border-radius: 5px;
+      display: none;
+      margin-bottom: 10px;
+  }
+
+  .autocomplete-item {
+      padding: 10px;
+      cursor: pointer;
+  }
+
+  .autocomplete-item:hover {
+      background: #660000;
+  }
+
+  .output-box {
+      background: #1a0000;
+      padding: 18px;
+      margin-top: 20px;
+      border-radius: 8px;
+      display: none;
+      border: 1px solid #ff0000;
+      color: #ffcccc;
+  }
+
+  .line {
+      margin: 6px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>RedBus Booking Simulation</h2>
+
+  <label>Name</label>
+  <input id="name" type="text">
+  <div class="hint">Fill your full name</div>
+
+  <label>Phone Number</label>
+  <input id="phone" type="text">
+  <div class="hint">Fill your mobile number</div>
+
+  <label>Date of Birth</label>
+  <input id="dob" type="date">
+  <div class="hint">Select your DOB</div>
+
+  <label>Source</label>
+  <input id="source" type="text" onkeyup="showSuggestions(this.value,'source')" autocomplete="off">
+  <div class="hint">Type your source city</div>
+  <div id="source-list" class="autocomplete-box"></div>
+
+  <label>Destination</label>
+  <input id="destination" type="text" onkeyup="showSuggestions(this.value,'destination')" autocomplete="off">
+  <div class="hint">Type your destination city</div>
+  <div id="destination-list" class="autocomplete-box"></div>
+
+  <label>No. of Tickets</label>
+  <input id="tickets" type="number" min="1">
+  <div class="hint">How many tickets do you want?</div>
+
+  <label>Journey Date</label>
+  <input id="jdate" type="date">
+  <div class="hint">Select journey date</div>
+
+  <label>Journey Time</label>
+  <input id="jtime" type="time">
+  <div class="hint">Select journey time</div>
+
+  <button onclick="searchBuses()">Search for Availability</button>
+
+  <div id="availability" class="output-box"></div>
+
+  <button id="bookBtn" onclick="bookNow()" style="display:none;">Book Now</button>
+
+  <div id="confirmation" class="output-box"></div>
+</div>
+
+<script>
+const cities = ["Chennai","Coimbatore","Madurai","Trichy","Erode","Bangalore","Hyderabad","Mumbai","Pune","Kochi","Delhi","Kolkata","Salem","Vellore","Tirunelveli"];
+
+function showSuggestions(val,field){
+    const box = document.getElementById(field+"-list");
+    box.innerHTML="";
+    box.style.display="none";
+    if(val.length===0) return;
+    const matches = cities.filter(c=>c.toLowerCase().startsWith(val.toLowerCase()));
+    if(matches.length===0) return;
+    box.style.display="block";
+    matches.forEach(m=>{
+        const div=document.createElement("div");
+        div.className="autocomplete-item";
+        div.innerHTML=m;
+        div.onclick=()=>{document.getElementById(field).value=m; box.style.display="none";}
+        box.appendChild(div);
+    });
+}
+
+function searchBuses(){
+    const src = document.getElementById("source").value.trim();
+    const dest = document.getElementById("destination").value.trim();
+    const out = document.getElementById("availability");
+    out.style.display="block";
+    if(src===""||dest===""){
+        out.innerHTML="<b style='color:#ff6666;'>Please enter both Source and Destination</b>";
+        document.getElementById("bookBtn").style.display="none";
+        return;
+    }
+    if(src.toLowerCase()===dest.toLowerCase()){
+        out.innerHTML="<b style='color:#ff6666;'>Source and Destination cannot be same</b>";
+        document.getElementById("bookBtn").style.display="none";
+        return;
+    }
+    // simulate available buses
+    out.innerHTML=`Buses Available from <b>${src}</b> to <b>${dest}</b>:<br>
+                   1. Red Express - 6:00 AM<br>
+                   2. Night Rider - 9:00 PM<br>
+                   3. Speedy Red - 1:00 PM`;
+    document.getElementById("bookBtn").style.display="block";
+}
+
+function bookNow(){
+    const name=document.getElementById("name").value;
+    const phone=document.getElementById("phone").value;
+    const dob=document.getElementById("dob").value;
+    const src=document.getElementById("source").value;
+    const dest=document.getElementById("destination").value;
+    const tickets=document.getElementById("tickets").value;
+    const jdate=document.getElementById("jdate").value;
+    const jtime=document.getElementById("jtime").value;
+
+    const conf=document.getElementById("confirmation");
+    conf.style.display="block";
+    conf.innerHTML=`<b>Booking Confirmed!</b><br>
+                    Name: ${name}<br>
+                    Phone: ${phone}<br>
+                    DOB: ${dob}<br>
+                    From: ${src}<br>
+                    To: ${dest}<br>
+                    Tickets: ${tickets}<br>
+                    Journey Date: ${jdate}<br>
+                    Journey Time: ${jtime}`;
+}
+</script>
+
+</body>
+</html>

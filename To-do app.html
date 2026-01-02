@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+    <body>
+    <h1>To-Do List App</h1>
+    <input id="Input" placeholder="enter the text"/>
+    <button id="btn">Click</button>
+    <ul id="task"></ul>
+<script>
+    document.getElementById("btn").onclick=function(){
+        const tasktext=document.getElementById("Input").value;
+        if(tasktext.trim()===""){
+            alert("please enter a text");
+            return;
+        }
+        const li=document.createElement("li");
+        li.innerText=tasktext;
+        document.getElementById("task").appendChild(li);
+        document.getElementById("Input").value="";
+        document.getElementById("task").onclick=function(event){
+            if(event.target.tagName==="LI"){
+                event.target.remove();
+            }
+        }
+    };
+</script>
+</body>
+</html>
